@@ -19,6 +19,7 @@ import com.tasky.project.exception.ProjectDeleteForbiddenException;
 
 import com.tasky.column.exception.ColumnNotFoundException;
 import com.tasky.column.exception.ColumnsNotInProjectException;
+import com.tasky.task.exception.InvalidColumnIdException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -106,5 +107,10 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ColumnsNotInProjectException.class)
     ResponseEntity<ApiError> columnsNotInProject() {
         return ResponseEntity.badRequest().body(ApiError.of("Some column IDs do not belong to this project"));
+    }
+
+    @ExceptionHandler(InvalidColumnIdException.class)
+    ResponseEntity<ApiError> invalidColumnId() {
+        return ResponseEntity.badRequest().body(ApiError.of("Invalid column ID"));
     }
 }
