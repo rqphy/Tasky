@@ -4,6 +4,7 @@ import com.tasky.task.TaskService;
 import com.tasky.task.dto.CreateTaskRequest;
 import com.tasky.task.dto.TaskResponse;
 import com.tasky.task.dto.DetailedTaskResponse;
+import com.tasky.task.dto.UpdateTaskRequest;
 
 import jakarta.validation.Valid;
 
@@ -41,5 +42,14 @@ public class TaskController {
         @PathVariable("taskId") String taskId
     ) {
         return ResponseEntity.ok(taskService.getTask(projectId, taskId));
+    }
+
+    @PatchMapping("/{taskId}")
+    public ResponseEntity<TaskResponse> updateTask(
+        @PathVariable("projectId") String projectId,
+        @PathVariable("taskId") String taskId,
+        @Valid @RequestBody UpdateTaskRequest request
+    ) {
+        return ResponseEntity.ok(taskService.updateTask(projectId, taskId, request));
     }
 }

@@ -20,6 +20,7 @@ import com.tasky.project.exception.ProjectDeleteForbiddenException;
 import com.tasky.column.exception.ColumnNotFoundException;
 import com.tasky.column.exception.ColumnsNotInProjectException;
 
+import com.tasky.task.exception.AssigneeNotMemberException;
 import com.tasky.task.exception.InvalidColumnIdException;
 import com.tasky.task.exception.TaskNotFoundException;
 
@@ -114,6 +115,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidColumnIdException.class)
     ResponseEntity<ApiError> invalidColumnId() {
         return ResponseEntity.badRequest().body(ApiError.of("Invalid column ID"));
+    }
+
+    @ExceptionHandler(AssigneeNotMemberException.class)
+    ResponseEntity<ApiError> assigneeNotMember() {
+        return ResponseEntity.badRequest().body(ApiError.of("Assignee is not a project member"));
     }
 
     @ExceptionHandler(TaskNotFoundException.class)
