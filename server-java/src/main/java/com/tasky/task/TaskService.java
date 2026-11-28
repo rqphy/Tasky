@@ -8,7 +8,9 @@ import com.tasky.column.ColumnRepository;
 import com.tasky.project.ProjectAccess;
 import com.tasky.task.dto.CreateTaskRequest;
 import com.tasky.task.dto.TaskResponse;
+import com.tasky.task.dto.DetailedTaskResponse;
 import com.tasky.task.exception.InvalidColumnIdException;
+import com.tasky.task.exception.TaskNotFoundException;
 import com.tasky.user.UserRepository;
 
 @Service
@@ -58,5 +60,16 @@ public class TaskService {
             : TaskPriority.valueOf(request.priority()));
 
         return TaskResponse.from(taskRepository.save(task));
+    }
+
+    @Transactional
+    public DetailedTaskResponse getTask(String projectId, String taskId) {
+        projectAccess.requireMember(projectId);
+
+        Task task = taskRepository.findById(taskId)
+            .filter(found -> found.getColumn() != null && found.getColumn().getProjectId().equals(projectId))
+            .orElseThrow(TaskNotFoundException::new);
+
+        return DetailedTaskResponse.from(task);
     }
 }

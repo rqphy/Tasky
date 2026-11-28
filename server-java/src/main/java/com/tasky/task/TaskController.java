@@ -3,6 +3,7 @@ package com.tasky.task;
 import com.tasky.task.TaskService;
 import com.tasky.task.dto.CreateTaskRequest;
 import com.tasky.task.dto.TaskResponse;
+import com.tasky.task.dto.DetailedTaskResponse;
 
 import jakarta.validation.Valid;
 
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,5 +33,13 @@ public class TaskController {
         @Valid @RequestBody CreateTaskRequest request
     ) {
         return ResponseEntity.status(HttpStatus.CREATED).body(taskService.createTask(projectId, request));
+    }
+
+    @GetMapping("/{taskId}")
+    public ResponseEntity<DetailedTaskResponse> getTask(
+        @PathVariable("projectId") String projectId,
+        @PathVariable("taskId") String taskId
+    ) {
+        return ResponseEntity.ok(taskService.getTask(projectId, taskId));
     }
 }
