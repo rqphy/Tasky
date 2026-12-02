@@ -5,6 +5,7 @@ import com.tasky.task.dto.CreateTaskRequest;
 import com.tasky.task.dto.TaskResponse;
 import com.tasky.task.dto.DetailedTaskResponse;
 import com.tasky.task.dto.UpdateTaskRequest;
+import com.tasky.task.dto.MoveTaskRequest;
 
 import jakarta.validation.Valid;
 
@@ -51,5 +52,23 @@ public class TaskController {
         @Valid @RequestBody UpdateTaskRequest request
     ) {
         return ResponseEntity.ok(taskService.updateTask(projectId, taskId, request));
+    }
+
+    @DeleteMapping("/{taskId}")
+    public ResponseEntity<Void> deleteTask(
+        @PathVariable("projectId") String projectId,
+        @PathVariable("taskId") String taskId
+    ) {
+        taskService.deleteTask(projectId, taskId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{taskId}/move")
+    public ResponseEntity<TaskResponse> moveTask(
+        @PathVariable("projectId") String projectId,
+        @PathVariable("taskId") String taskId,
+        @Valid @RequestBody MoveTaskRequest request
+    ) {
+        return ResponseEntity.ok(taskService.moveTask(projectId, taskId, request));
     }
 }

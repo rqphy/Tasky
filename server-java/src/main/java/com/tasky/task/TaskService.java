@@ -16,6 +16,7 @@ import com.tasky.task.dto.CreateTaskRequest;
 import com.tasky.task.dto.TaskResponse;
 import com.tasky.task.dto.DetailedTaskResponse;
 import com.tasky.task.dto.UpdateTaskRequest;
+import com.tasky.task.dto.MoveTaskRequest;
 import com.tasky.task.exception.AssigneeNotMemberException;
 import com.tasky.task.exception.InvalidColumnIdException;
 import com.tasky.task.exception.TaskNotFoundException;
@@ -122,6 +123,35 @@ public class TaskService {
         if (request.priorityPresent()) {
             task.setPriority(TaskPriority.valueOf(request.priority()));
         }
+
+        return TaskResponse.from(taskRepository.saveAndFlush(task));
+    }
+
+    @Transactional
+    public void deleteTask(String projectId, String taskId) {
+        projectAccess.requireMember(projectId);
+
+        Task task = taskRepository.findById(taskId)
+            .filter(found -> found.getColumn() != null && found.getColumn().getProjectId().equals(projectId))
+            .orElseThrow(TaskNotFoundException::new);
+
+        taskRepository.delete(task);
+    }
+
+    @Transactional
+    public TaskResponse moveTask(String projectId, String taskId, MoveTaskRequest request) {
+        projectAccess.requireMember(projectId);
+
+        Task task = taskRepository.findById(taskId)
+            .filter(found -> found.getColumn() != null && found.getColumn().getProjectId().equals(projectId))
+            .orElseThrow(TaskNotFoundException::new);
+
+        Column column = columnRepository.findById(request.columnId())
+            .filter(found -> found.getProjectId().equals(projectId))
+            .orElseThrow(InvalidColumnIdException::new);
+
+        task.setColumn(column);
+        task.setPosition(request.position());
 
         return TaskResponse.from(taskRepository.saveAndFlush(task));
     }
