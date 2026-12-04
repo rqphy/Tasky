@@ -2,8 +2,14 @@ package com.tasky.member;
 
 import java.util.List;
 
+import com.tasky.member.exception.CannotTransferToSelfException;
 import com.tasky.member.exception.MemberNotFoundException;
+import com.tasky.member.exception.NotEnoughMembersException;
+import com.tasky.member.exception.OnlyOwnerCanTransferException;
 import com.tasky.member.exception.OwnerCannotLeaveException;
+import com.tasky.member.dto.TransferOwnershipRequest;
+import com.tasky.member.dto.TransferOwnershipResponse;
+
 import com.tasky.project.Project;
 import com.tasky.project.ProjectAccess;
 import com.tasky.project.ProjectRepository;
@@ -63,5 +69,35 @@ public class ProjectMemberService {
         taskRepository.findByAssigneeIdAndColumnProjectId(userId, projectId)
             .forEach(task -> task.setAssigneeId(null));
         projectMemberRepository.deleteByUserIdAndProjectId(userId, projectId);
+    }
+
+    @Transactional
+    public TransferOwnershipResponse transferOwnership(String projectId, TransferOwnershipRequest request) {
+        String requesterId = projectAccess.currentUser().getId();
+        String newOwnerId = request.userId();
+        Project project = projectRepository.findById(projectId)
+            .orElseThrow(ProjectNotFoundException::new);
+
+        if (!project.getOwnerId().equals(requesterId)) {
+            throw new OnlyOwnerCanTransferException();
+        }
+
+        if (newOwnerId.equals(requesterId)) {
+            throw new CannotTransferToSelfException();
+        }
+
+        if (projectMemberRepository.countByProjectId(projectId) < 2) {
+            throw new NotEnoughMembersException();
+        }
+
+        ProjectMember newOwner = projectMemberRepository.findByUserIdAndProjectId(newOwnerId, projectId)
+            .orElseThrow(MemberNotFoundException::new);
+        ProjectMember previousOwner = projectMemberRepository.findByUserIdAndProjectId(requesterId, projectId)
+            .orElseThrow(MemberNotFoundException::new);
+
+        project.setOwnerId(newOwnerId);
+        newOwner.setRole(ProjectRole.OWNER);
+        previousOwner.setRole(ProjectRole.MEMBER);
+        return TransferOwnershipResponse.from(project);
     }
 }

@@ -14,6 +14,8 @@ public interface ProjectMemberRepository extends JpaRepository<ProjectMember, St
 
     void deleteByUserIdAndProjectId(String userId, String projectId);
 
+    long countByProjectId(String projectId);
+
     @EntityGraph(attributePaths = "user")
     List<ProjectMember> findByProjectId(String projectId);
 }

@@ -20,7 +20,10 @@ import com.tasky.project.exception.ProjectDeleteForbiddenException;
 import com.tasky.column.exception.ColumnNotFoundException;
 import com.tasky.column.exception.ColumnsNotInProjectException;
 
+import com.tasky.member.exception.CannotTransferToSelfException;
 import com.tasky.member.exception.MemberNotFoundException;
+import com.tasky.member.exception.NotEnoughMembersException;
+import com.tasky.member.exception.OnlyOwnerCanTransferException;
 import com.tasky.member.exception.OwnerCannotLeaveException;
 
 import com.tasky.task.exception.AssigneeNotMemberException;
@@ -138,5 +141,20 @@ public class ApiExceptionHandler {
     @ExceptionHandler(OwnerCannotLeaveException.class)
     ResponseEntity<ApiError> ownerCannotLeave() {
         return ResponseEntity.badRequest().body(ApiError.of("Transfer ownership before leaving the project"));
+    }
+
+    @ExceptionHandler(OnlyOwnerCanTransferException.class)
+    ResponseEntity<ApiError> onlyOwnerCanTransfer() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("Only the owner can transfer ownership"));
+    }
+
+    @ExceptionHandler(CannotTransferToSelfException.class)
+    ResponseEntity<ApiError> cannotTransferToSelf() {
+        return ResponseEntity.badRequest().body(ApiError.of("Cannot transfer ownership to yourself"));
+    }
+
+    @ExceptionHandler(NotEnoughMembersException.class)
+    ResponseEntity<ApiError> notEnoughMembers() {
+        return ResponseEntity.badRequest().body(ApiError.of("Add another member before transferring ownership"));
     }
 }
