@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 @RequestMapping("/projects/{projectId}/members")
@@ -24,5 +25,14 @@ public class ProjectMemberController {
         @PathVariable("projectId") String projectId
     ) {
         return ResponseEntity.ok(projectMemberService.getProjectMembers(projectId));
+    }
+
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<Void> deleteProjectMember(
+        @PathVariable("projectId") String projectId,
+        @PathVariable("userId") String userId
+    ) {
+        projectMemberService.deleteProjectMember(projectId, userId);
+        return ResponseEntity.noContent().build();
     }
 }

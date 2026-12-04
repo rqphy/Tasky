@@ -20,6 +20,9 @@ import com.tasky.project.exception.ProjectDeleteForbiddenException;
 import com.tasky.column.exception.ColumnNotFoundException;
 import com.tasky.column.exception.ColumnsNotInProjectException;
 
+import com.tasky.member.exception.MemberNotFoundException;
+import com.tasky.member.exception.OwnerCannotLeaveException;
+
 import com.tasky.task.exception.AssigneeNotMemberException;
 import com.tasky.task.exception.InvalidColumnIdException;
 import com.tasky.task.exception.TaskNotFoundException;
@@ -125,5 +128,15 @@ public class ApiExceptionHandler {
     @ExceptionHandler(TaskNotFoundException.class)
     ResponseEntity<ApiError> taskNotFound() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("Task not found"));
+    }
+
+    @ExceptionHandler(MemberNotFoundException.class)
+    ResponseEntity<ApiError> memberNotFound() {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("Member not found"));
+    }
+
+    @ExceptionHandler(OwnerCannotLeaveException.class)
+    ResponseEntity<ApiError> ownerCannotLeave() {
+        return ResponseEntity.badRequest().body(ApiError.of("Transfer ownership before leaving the project"));
     }
 }

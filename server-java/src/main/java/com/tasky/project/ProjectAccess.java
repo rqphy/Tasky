@@ -47,4 +47,14 @@ public class ProjectAccess {
 
         return project;
     }
+
+    @Transactional(readOnly = true)
+    public Project requireOwner(String projectId) {
+        Project project = requireMember(projectId);
+        if (!project.getOwnerId().equals(currentUser().getId())) {
+            throw new ProjectAccessDeniedException();
+        }
+
+        return project;
+    }
 }
