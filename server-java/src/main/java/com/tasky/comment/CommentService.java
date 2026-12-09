@@ -2,6 +2,8 @@ package com.tasky.comment;
 
 import com.tasky.comment.dto.CommentResponse;
 import com.tasky.comment.dto.PostCommentRequest;
+import com.tasky.comment.exception.CommentDeleteForbiddenException;
+import com.tasky.comment.exception.CommentNotFoundException;
 import com.tasky.member.ProjectMemberRepository;
 import com.tasky.member.ProjectRole;
 import com.tasky.project.Project;
@@ -55,5 +57,22 @@ public class CommentService {
         );
         return CommentResponse.from(comment, author);
     }
+
+    @Transactional
+    public void deleteComment(String projectId, String taskId, String commentId) {
+        User author = projectAccess.currentUser();
+        projectAccess.requireMember(projectId);
+        taskRepository.findById(taskId)
+            .filter(found -> found.getColumn() != null && found.getColumn().getProjectId().equals(projectId))
+            .orElseThrow(TaskNotFoundException::new);
+        Comment comment = commentRepository.findById(commentId)
+            .filter(found -> found.getTaskId().equals(taskId))
+            .orElseThrow(CommentNotFoundException::new);
+
+        if (!comment.getAuthorId().equals(author.getId())) {
+            throw new CommentDeleteForbiddenException();
+        }
+
+        commentRepository.delete(comment);
+    }
 }
-ok

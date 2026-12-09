@@ -30,6 +30,9 @@ import com.tasky.task.exception.AssigneeNotMemberException;
 import com.tasky.task.exception.InvalidColumnIdException;
 import com.tasky.task.exception.TaskNotFoundException;
 
+import com.tasky.comment.exception.CommentDeleteForbiddenException;
+import com.tasky.comment.exception.CommentNotFoundException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -156,5 +159,15 @@ public class ApiExceptionHandler {
     @ExceptionHandler(NotEnoughMembersException.class)
     ResponseEntity<ApiError> notEnoughMembers() {
         return ResponseEntity.badRequest().body(ApiError.of("Add another member before transferring ownership"));
+    }
+
+    @ExceptionHandler(CommentDeleteForbiddenException.class)
+    ResponseEntity<ApiError> commentDeleteForbidden() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("Only the author can delete this comment"));
+    }
+
+    @ExceptionHandler(CommentNotFoundException.class)
+    ResponseEntity<ApiError> commentNotFound() {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("Comment not found"));
     }
 }
