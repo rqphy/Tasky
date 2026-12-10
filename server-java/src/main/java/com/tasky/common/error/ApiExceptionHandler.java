@@ -12,6 +12,7 @@ import com.tasky.auth.exception.RefreshTokenRequiredException;
 import com.tasky.auth.exception.UnknownLogoutTokenException;
 import com.tasky.auth.exception.UserNotFoundException;
 
+import com.tasky.project.exception.OwnerActionForbiddenException;
 import com.tasky.project.exception.ProjectAccessDeniedException;
 import com.tasky.project.exception.ProjectNotFoundException;
 import com.tasky.project.exception.ProjectUpdateForbiddenException;
@@ -32,6 +33,9 @@ import com.tasky.task.exception.TaskNotFoundException;
 
 import com.tasky.comment.exception.CommentDeleteForbiddenException;
 import com.tasky.comment.exception.CommentNotFoundException;
+
+import com.tasky.invite.exception.AlreadyProjectMemberException;
+import com.tasky.invite.exception.InviteNotFoundException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -94,6 +98,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ProjectAccessDeniedException.class)
     ResponseEntity<ApiError> projectAccessDenied() {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("Access denied"));
+    }
+
+    @ExceptionHandler(OwnerActionForbiddenException.class)
+    ResponseEntity<ApiError> ownerActionForbidden() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("Only the owner can perform this action"));
     }
 
     @ExceptionHandler(ProjectNotFoundException.class)
@@ -169,5 +178,15 @@ public class ApiExceptionHandler {
     @ExceptionHandler(CommentNotFoundException.class)
     ResponseEntity<ApiError> commentNotFound() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("Comment not found"));
+    }
+
+    @ExceptionHandler(AlreadyProjectMemberException.class)
+    ResponseEntity<ApiError> alreadyProjectMember() {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("This user is already a member of the project"));
+    }
+
+    @ExceptionHandler(InviteNotFoundException.class)
+    ResponseEntity<ApiError> inviteNotFound() {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("Invite not found"));
     }
 }

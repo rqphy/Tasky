@@ -2,6 +2,7 @@ package com.tasky.project;
 
 import com.tasky.auth.exception.UserNotFoundException;
 import com.tasky.member.ProjectRole;
+import com.tasky.project.exception.OwnerActionForbiddenException;
 import com.tasky.project.exception.ProjectAccessDeniedException;
 import com.tasky.project.exception.ProjectNotFoundException;
 import com.tasky.user.User;
@@ -70,9 +71,9 @@ public class ProjectAccess {
 
     @Transactional(readOnly = true)
     public Project requireOwner(String projectId) {
-        Project project = requireMember(projectId);
+        Project project = findProject(projectId);
         if (!project.getOwnerId().equals(currentUser().getId())) {
-            throw new ProjectAccessDeniedException();
+            throw new OwnerActionForbiddenException();
         }
 
         return project;
