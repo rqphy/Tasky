@@ -59,7 +59,7 @@ public class ProjectService {
 
     @Transactional(readOnly = true)
     public ProjectDetailResponse getProjectById(String id) {
-        Project project = projectAccess.requireMember(id);
+        Project project = projectAccess.requireAccess(id);
         return ProjectDetailResponse.from(project);
     }
 

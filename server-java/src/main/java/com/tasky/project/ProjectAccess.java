@@ -1,6 +1,7 @@
 package com.tasky.project;
 
 import com.tasky.auth.exception.UserNotFoundException;
+import com.tasky.member.ProjectRole;
 import com.tasky.project.exception.ProjectAccessDeniedException;
 import com.tasky.project.exception.ProjectNotFoundException;
 import com.tasky.user.User;
@@ -36,8 +37,22 @@ public class ProjectAccess {
     @Transactional(readOnly = true)
     public Project requireMember(String projectId) {
         String userId = currentUser().getId();
-        Project project = projectRepository.findById(projectId)
-            .orElseThrow(ProjectNotFoundException::new);
+        Project project = findProject(projectId);
+
+        boolean isMember = project.getMembers().stream()
+            .anyMatch(member -> member.getUserId().equals(userId)
+                && (member.getRole() == ProjectRole.OWNER || member.getRole() == ProjectRole.MEMBER));
+        if (!project.getOwnerId().equals(userId) && !isMember) {
+            throw new ProjectAccessDeniedException();
+        }
+
+        return project;
+    }
+
+    @Transactional(readOnly = true)
+    public Project requireAccess(String projectId) {
+        String userId = currentUser().getId();
+        Project project = findProject(projectId);
 
         boolean isMember = project.getMembers().stream()
             .anyMatch(member -> member.getUserId().equals(userId));
@@ -46,6 +61,11 @@ public class ProjectAccess {
         }
 
         return project;
+    }
+
+    private Project findProject(String projectId) {
+        return projectRepository.findById(projectId)
+            .orElseThrow(ProjectNotFoundException::new);
     }
 
     @Transactional(readOnly = true)

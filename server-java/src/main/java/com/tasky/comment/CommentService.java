@@ -4,11 +4,7 @@ import com.tasky.comment.dto.CommentResponse;
 import com.tasky.comment.dto.PostCommentRequest;
 import com.tasky.comment.exception.CommentDeleteForbiddenException;
 import com.tasky.comment.exception.CommentNotFoundException;
-import com.tasky.member.ProjectMemberRepository;
-import com.tasky.member.ProjectRole;
-import com.tasky.project.Project;
 import com.tasky.project.ProjectAccess;
-import com.tasky.project.exception.ProjectAccessDeniedException;
 import com.tasky.task.TaskRepository;
 import com.tasky.task.exception.TaskNotFoundException;
 import com.tasky.user.User;
@@ -20,33 +16,22 @@ import org.springframework.transaction.annotation.Transactional;
 public class CommentService {
     private final CommentRepository commentRepository;
     private final TaskRepository taskRepository;
-    private final ProjectMemberRepository projectMemberRepository;
     private final ProjectAccess projectAccess;
 
     public CommentService(
         CommentRepository commentRepository,
         TaskRepository taskRepository,
-        ProjectMemberRepository projectMemberRepository,
         ProjectAccess projectAccess
     ) {
         this.commentRepository = commentRepository;
         this.taskRepository = taskRepository;
-        this.projectMemberRepository = projectMemberRepository;
         this.projectAccess = projectAccess;
     }
 
     @Transactional
     public CommentResponse createComment(String projectId, String taskId, PostCommentRequest commentRequest) {
         User author = projectAccess.currentUser();
-        Project project = projectAccess.requireMember(projectId);
-        if (!project.getOwnerId().equals(author.getId())) {
-            boolean canComment = projectMemberRepository.findByUserIdAndProjectId(author.getId(), projectId)
-                .filter(member -> member.getRole() == ProjectRole.OWNER || member.getRole() == ProjectRole.MEMBER)
-                .isPresent();
-            if (!canComment) {
-                throw new ProjectAccessDeniedException();
-            }
-        }
+        projectAccess.requireMember(projectId);
 
         taskRepository.findById(taskId)
             .filter(found -> found.getColumn() != null && found.getColumn().getProjectId().equals(projectId))
