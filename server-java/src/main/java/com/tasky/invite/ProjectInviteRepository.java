@@ -12,4 +12,6 @@ public interface ProjectInviteRepository extends JpaRepository<ProjectInvite, St
 
     @EntityGraph(attributePaths = "invitedBy")
     List<ProjectInvite> findByProjectIdAndStatusOrderByCreatedAtDesc(String projectId, InviteStatus status);
+
+    Optional<ProjectInvite> findByToken(String token);
 }
