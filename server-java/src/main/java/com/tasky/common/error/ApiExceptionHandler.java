@@ -35,7 +35,10 @@ import com.tasky.comment.exception.CommentDeleteForbiddenException;
 import com.tasky.comment.exception.CommentNotFoundException;
 
 import com.tasky.invite.exception.AlreadyProjectMemberException;
+import com.tasky.invite.exception.InviteEmailMismatchException;
 import com.tasky.invite.exception.InviteNotFoundException;
+import com.tasky.invite.exception.InvalidInviteException;
+import com.tasky.invite.exception.UserAlreadyMemberException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -89,9 +92,8 @@ public class ApiExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ApiError> validationFailed(MethodArgumentNotValidException exception) {
         Map<String, String> details = new LinkedHashMap<>();
-        exception.getBindingResult().getFieldErrors().forEach(error ->
-            details.put(error.getField(), error.getDefaultMessage())
-        );
+        exception.getBindingResult().getFieldErrors()
+                .forEach(error -> details.put(error.getField(), error.getDefaultMessage()));
         return ResponseEntity.badRequest().body(new ApiError("Validation failed", details));
     }
 
@@ -182,11 +184,27 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(AlreadyProjectMemberException.class)
     ResponseEntity<ApiError> alreadyProjectMember() {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("This user is already a member of the project"));
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiError.of("This user is already a member of the project"));
     }
 
     @ExceptionHandler(InviteNotFoundException.class)
     ResponseEntity<ApiError> inviteNotFound() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("Invite not found"));
+    }
+
+    @ExceptionHandler(InvalidInviteException.class)
+    ResponseEntity<ApiError> invalidInvite() {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("Invalid or expired invite"));
+    }
+
+    @ExceptionHandler(InviteEmailMismatchException.class)
+    ResponseEntity<ApiError> inviteEmailMismatch() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("This invite was sent to a different email address"));
+    }
+
+    @ExceptionHandler(UserAlreadyMemberException.class)
+    ResponseEntity<ApiError> userAlreadyMember() {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("You are already a member of this project"));
     }
 }

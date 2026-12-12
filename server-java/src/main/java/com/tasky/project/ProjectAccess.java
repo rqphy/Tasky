@@ -31,8 +31,8 @@ public class ProjectAccess {
         }
 
         return users.findById(userId)
-            .filter(found -> !found.getEmail().endsWith("@deleted.tasky"))
-            .orElseThrow(UserNotFoundException::new);
+                .filter(found -> !found.getEmail().endsWith("@deleted.tasky"))
+                .orElseThrow(UserNotFoundException::new);
     }
 
     @Transactional(readOnly = true)
@@ -41,8 +41,8 @@ public class ProjectAccess {
         Project project = findProject(projectId);
 
         boolean isMember = project.getMembers().stream()
-            .anyMatch(member -> member.getUserId().equals(userId)
-                && (member.getRole() == ProjectRole.OWNER || member.getRole() == ProjectRole.MEMBER));
+                .anyMatch(member -> member.getUserId().equals(userId)
+                        && (member.getRole() == ProjectRole.OWNER || member.getRole() == ProjectRole.MEMBER));
         if (!project.getOwnerId().equals(userId) && !isMember) {
             throw new ProjectAccessDeniedException();
         }
@@ -56,7 +56,7 @@ public class ProjectAccess {
         Project project = findProject(projectId);
 
         boolean isMember = project.getMembers().stream()
-            .anyMatch(member -> member.getUserId().equals(userId));
+                .anyMatch(member -> member.getUserId().equals(userId));
         if (!project.getOwnerId().equals(userId) && !isMember) {
             throw new ProjectAccessDeniedException();
         }
@@ -66,7 +66,7 @@ public class ProjectAccess {
 
     private Project findProject(String projectId) {
         return projectRepository.findById(projectId)
-            .orElseThrow(ProjectNotFoundException::new);
+                .orElseThrow(ProjectNotFoundException::new);
     }
 
     @Transactional(readOnly = true)
