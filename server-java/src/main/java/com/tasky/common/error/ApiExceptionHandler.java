@@ -40,6 +40,8 @@ import com.tasky.invite.exception.InviteNotFoundException;
 import com.tasky.invite.exception.InvalidInviteException;
 import com.tasky.invite.exception.UserAlreadyMemberException;
 
+import com.tasky.share.exception.ShareLinkNotFound;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -206,5 +208,10 @@ public class ApiExceptionHandler {
     @ExceptionHandler(UserAlreadyMemberException.class)
     ResponseEntity<ApiError> userAlreadyMember() {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of("You are already a member of this project"));
+    }
+
+    @ExceptionHandler(ShareLinkNotFound.class)
+    ResponseEntity<ApiError> shareLinkNotFound() {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("Share link not found"));
     }
 }
