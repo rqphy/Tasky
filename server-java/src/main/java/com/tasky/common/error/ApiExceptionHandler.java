@@ -42,6 +42,8 @@ import com.tasky.invite.exception.UserAlreadyMemberException;
 
 import com.tasky.share.exception.ShareLinkNotFound;
 
+import com.tasky.user.exception.InvalidPasswordException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -202,7 +204,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(InviteEmailMismatchException.class)
     ResponseEntity<ApiError> inviteEmailMismatch() {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("This invite was sent to a different email address"));
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiError.of("This invite was sent to a different email address"));
     }
 
     @ExceptionHandler(UserAlreadyMemberException.class)
@@ -213,5 +216,10 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ShareLinkNotFound.class)
     ResponseEntity<ApiError> shareLinkNotFound() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("Share link not found"));
+    }
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    ResponseEntity<ApiError> invalidPasswordException() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiError.of("Invalid password"));
     }
 }
