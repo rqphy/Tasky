@@ -1,6 +1,6 @@
 package com.tasky.auth.dto;
 
-import com.tasky.user.UserResponse;
+import com.tasky.user.dto.UserResponse;
 
 public record LoginResponse(
     UserResponse user,

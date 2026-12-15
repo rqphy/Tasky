@@ -1,0 +1,27 @@
+package com.tasky.user;
+
+import com.tasky.user.dto.UserAccountResponse;
+import com.tasky.user.dto.UserProfileUpdateRequest;
+
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@RestController()
+@RequestMapping("/users")
+public class UserController {
+
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @PatchMapping("/me/profile")
+    public UserAccountResponse updateUserProfile(@RequestBody @Valid UserProfileUpdateRequest request) {
+        return userService.updateUserProfile(request);
+    }
+
+}

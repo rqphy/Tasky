@@ -1,6 +1,8 @@
-package com.tasky.user;
+package com.tasky.user.dto;
 
 import java.time.Instant;
+
+import com.tasky.user.User;
 
 public record UserResponse(
     String id,

@@ -24,14 +24,12 @@ import com.tasky.auth.exception.InvalidRefreshTokenException;
 import com.tasky.auth.exception.InvalidResetTokenException;
 import com.tasky.auth.exception.RefreshTokenRequiredException;
 import com.tasky.auth.exception.UnknownLogoutTokenException;
-import com.tasky.auth.exception.UserNotFoundException;
 
+import com.tasky.security.CurrentUser;
 import com.tasky.user.User;
 import com.tasky.user.UserRepository;
-import com.tasky.user.UserResponse;
+import com.tasky.user.dto.UserResponse;
 
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +45,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
+    private final CurrentUser currentUser;
 
     public AuthService(
         UserRepository users,
@@ -54,7 +53,8 @@ public class AuthService {
         PasswordResetTokenRepository passwordResetTokens,
         PasswordEncoder passwordEncoder,
         JwtService jwtService,
-        JwtProperties jwtProperties
+        JwtProperties jwtProperties,
+        CurrentUser currentUser
     ) {
         this.users = users;
         this.refreshTokens = refreshTokens;
@@ -62,6 +62,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.jwtProperties = jwtProperties;
+        this.currentUser = currentUser;
     }
 
     @Transactional
@@ -168,16 +169,7 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public MeResponse me() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof String userId)) {
-            throw new UserNotFoundException();
-        }
-
-        User user = users.findById(userId)
-            .filter(found -> !found.getEmail().endsWith("@deleted.tasky"))
-            .orElseThrow(UserNotFoundException::new);
-
-        return new MeResponse(UserResponse.from(user));
+        return new MeResponse(UserResponse.from(currentUser.get()));
     }
 
     private void createPasswordResetToken(User user) {
