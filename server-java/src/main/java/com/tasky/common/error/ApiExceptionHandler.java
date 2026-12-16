@@ -42,7 +42,9 @@ import com.tasky.invite.exception.UserAlreadyMemberException;
 
 import com.tasky.share.exception.ShareLinkNotFound;
 
+import com.tasky.user.dto.OwnedProjectsErrorResponse;
 import com.tasky.user.exception.InvalidPasswordException;
+import com.tasky.user.exception.UserStillOwnerOfProjectException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -221,5 +223,13 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidPasswordException.class)
     ResponseEntity<ApiError> invalidPasswordException() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiError.of("Invalid password"));
+    }
+
+    @ExceptionHandler(UserStillOwnerOfProjectException.class)
+    ResponseEntity<OwnedProjectsErrorResponse> userStillOwnerOfProject(UserStillOwnerOfProjectException exception) {
+        return ResponseEntity.badRequest().body(new OwnedProjectsErrorResponse(
+            "Transfer ownership of all projects before deleting your account",
+            exception.getOwnedProjects()
+        ));
     }
 }

@@ -10,4 +10,6 @@ public interface TaskRepository extends JpaRepository<Task, String> {
     Optional<Task> findFirstByColumnIdOrderByPositionDesc(String columnId);
 
     List<Task> findByAssigneeIdAndColumnProjectId(String assigneeId, String projectId);
+
+    List<Task> findByAssigneeId(String assigneeId);
 }
