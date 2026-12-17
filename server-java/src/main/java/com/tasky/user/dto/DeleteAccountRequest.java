@@ -7,5 +7,4 @@ public record DeleteAccountRequest(
     @NotBlank(message = "Password must be at least 8 characters")
     @Size(min = 8, message = "Password must be at least 8 characters")
     String password
-) {
-}
+) {}

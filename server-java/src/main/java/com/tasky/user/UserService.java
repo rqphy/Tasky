@@ -43,9 +43,16 @@ public class UserService {
     private final ProjectMemberRepository projectMembers;
     private final TaskRepository tasks;
 
-    public UserService(UserRepository userRepository, CurrentUser currentUser, PasswordEncoder passwordEncoder,
-            PasswordResetTokenRepository passwordResetTokens, RefreshTokenRepository refreshTokens,
-            ProjectRepository projectRepository, ProjectMemberRepository projectMembers, TaskRepository tasks) {
+    public UserService(
+        UserRepository userRepository,
+        CurrentUser currentUser,
+        PasswordEncoder passwordEncoder,
+        PasswordResetTokenRepository passwordResetTokens,
+        RefreshTokenRepository refreshTokens,
+        ProjectRepository projectRepository,
+        ProjectMemberRepository projectMembers,
+        TaskRepository tasks
+    ) {
         this.userRepository = userRepository;
         this.currentUser = currentUser;
         this.passwordEncoder = passwordEncoder;
@@ -111,8 +118,7 @@ public class UserService {
         }
 
         var ownedProjects = projectRepository.findByOwnerId(user.getId()).stream()
-                .map(project -> new OwnedProject(project.getId(), project.getName()))
-                .toList();
+                .map(project -> new OwnedProject(project.getId(), project.getName())).toList();
         if (!ownedProjects.isEmpty()) {
             throw new UserStillOwnerOfProjectException(ownedProjects);
         }

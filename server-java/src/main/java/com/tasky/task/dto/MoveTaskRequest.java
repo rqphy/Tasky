@@ -10,5 +10,4 @@ public record MoveTaskRequest(
 
     @NotNull(message = "Position is required")
     Double position
-) {
-}
+) {}

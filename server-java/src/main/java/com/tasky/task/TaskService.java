@@ -66,9 +66,7 @@ public class TaskService {
         if (request.label() != null) {
             task.setLabel(TaskLabel.valueOf(request.label()));
         }
-        task.setPriority(request.priority() == null
-            ? TaskPriority.MEDIUM
-            : TaskPriority.valueOf(request.priority()));
+        task.setPriority(request.priority() == null ? TaskPriority.MEDIUM : TaskPriority.valueOf(request.priority()));
 
         return TaskResponse.from(taskRepository.save(task));
     }

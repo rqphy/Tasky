@@ -47,6 +47,7 @@ public class SecurityConfig {
                 )
             )
             .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
+            // @formatter:off
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(PATHS.matcher(HttpMethod.GET, "/health")).permitAll()
@@ -60,6 +61,7 @@ public class SecurityConfig {
                 .requestMatchers(PATHS.matcher(HttpMethod.GET, "/auth/me")).authenticated()
                 .anyRequest().authenticated()
             );
+            // @formatter:on
 
         return http.build();
     }

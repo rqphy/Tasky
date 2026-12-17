@@ -23,14 +23,14 @@ public class ShareService {
     @Transactional(readOnly = true)
     public ShareResponse getShare(String token) {
         ProjectShareToken shareToken = shareRepository.findByToken(token)
-                .orElseThrow(() -> new ShareLinkNotFound());
+            .orElseThrow(ShareLinkNotFound::new);
 
         if (shareToken.isActive() == false) {
             throw new ShareLinkNotFound();
         }
 
         Project project = projectRepository.findById(shareToken.getProjectId())
-                .orElseThrow(() -> new ProjectNotFoundException());
+            .orElseThrow(() -> new ProjectNotFoundException());
 
         return ShareResponse.from(project);
     }

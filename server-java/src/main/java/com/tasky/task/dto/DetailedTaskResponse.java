@@ -28,7 +28,8 @@ public record DetailedTaskResponse(
 
     public static DetailedTaskResponse from(Task task) {
         User assignee = task.getAssignee();
-        List<CommentResponse> comments = task.getComments().stream()
+        List<CommentResponse> comments = task.getComments()
+            .stream()
             .sorted(Comparator.comparing(Comment::getCreatedAt))
             .map(CommentResponse::from)
             .toList();

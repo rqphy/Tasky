@@ -29,8 +29,10 @@ public class ProjectShareController {
     }
 
     @PatchMapping()
-    public ResponseEntity<ShareStatusResponse> updateShareStatus(@PathVariable String projectId,
-            @RequestBody @Valid UpdateShareStatusRequest request) {
+    public ResponseEntity<ShareStatusResponse> updateShareStatus(
+        @PathVariable String projectId,
+        @RequestBody @Valid UpdateShareStatusRequest request
+    ) {
         return ResponseEntity.ok(shareService.updateShareStatus(projectId, request.isActive()));
     }
 }

@@ -7,6 +7,8 @@ public record OwnedProjectsErrorResponse(
     List<OwnedProject> ownedProjects
 ) {
 
-    public record OwnedProject(String id, String name) {
-    }
+    public record OwnedProject(
+        String id,
+        String name
+    ) {}
 }

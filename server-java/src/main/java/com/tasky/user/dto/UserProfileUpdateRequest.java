@@ -16,4 +16,4 @@ public record UserProfileUpdateRequest(
 
     @Size(max = 100, message = "Company must be less than 100 characters")
     String company
-){}
+) {}

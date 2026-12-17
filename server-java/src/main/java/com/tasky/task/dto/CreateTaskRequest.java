@@ -21,5 +21,4 @@ public record CreateTaskRequest(
 
     @Pattern(regexp = "URGENT|HIGH|MEDIUM|LOW|NONE", message = "Invalid priority")
     String priority
-) {
-}
+) {}

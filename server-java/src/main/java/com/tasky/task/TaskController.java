@@ -1,6 +1,5 @@
 package com.tasky.task;
 
-import com.tasky.task.TaskService;
 import com.tasky.task.dto.CreateTaskRequest;
 import com.tasky.task.dto.TaskResponse;
 import com.tasky.task.dto.DetailedTaskResponse;

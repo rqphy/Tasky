@@ -16,4 +16,3 @@ public class UserStillOwnerOfProjectException extends RuntimeException {
         return ownedProjects;
     }
 }
-        
