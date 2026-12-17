@@ -46,4 +46,9 @@ public class UserController {
         userService.deleteUser(request);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/me/image")
+    public ResponseEntity<UserAccountResponse> deleteUserImage() {
+        return ResponseEntity.ok(userService.deleteUserImage());
+    }
 }

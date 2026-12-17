@@ -111,8 +111,8 @@ public class UserService {
         }
 
         var ownedProjects = projectRepository.findByOwnerId(user.getId()).stream()
-            .map(project -> new OwnedProject(project.getId(), project.getName()))
-            .toList();
+                .map(project -> new OwnedProject(project.getId(), project.getName()))
+                .toList();
         if (!ownedProjects.isEmpty()) {
             throw new UserStillOwnerOfProjectException(ownedProjects);
         }
@@ -128,6 +128,13 @@ public class UserService {
         user.setEmail("deleted-" + user.getId() + "@deleted.tasky");
         user.setPassword(passwordEncoder.encode(HexFormat.of().formatHex(bytes)));
         userRepository.save(user);
+    }
+
+    @Transactional
+    public UserAccountResponse deleteUserImage() {
+        User user = currentUser.get();
+        user.setImageUrl(null);
+        return UserAccountResponse.from(userRepository.save(user));
     }
 
     private static String normalizeOptional(String value) {
