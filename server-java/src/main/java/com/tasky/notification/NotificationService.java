@@ -1,0 +1,56 @@
+package com.tasky.notification;
+
+import com.tasky.notification.dto.NotificationResponse;
+import com.tasky.security.CurrentUser;
+
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.Comparator;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
+@Service
+public class NotificationService {
+
+    private final NotificationRepository notificationRepository;
+    private final CurrentUser currentUser;
+
+    public NotificationService(NotificationRepository notificationRepository, CurrentUser currentUser) {
+        this.notificationRepository = notificationRepository;
+        this.currentUser = currentUser;
+    }
+
+    public List<NotificationResponse> getNotifications(String projectId) {
+        String userId = currentUser.get()
+            .getId();
+
+        List<Notification> notifications = null;
+
+        if (projectId == null || projectId.isBlank()) {
+            notifications = notificationRepository.findByUserId(userId);
+        } else {
+            notifications = notificationRepository.findByProjectIdAndUserId(projectId, userId);
+        }
+
+        Instant thirtyDaysAgo = Instant.now()
+            .minus(30, ChronoUnit.DAYS);
+
+        // order notifications by createdAt descending
+        notifications.sort(
+                Comparator.comparing(Notification::getCreatedAt)
+                    .reversed()
+        );
+
+        // only get notifications newer than 30 days
+        notifications.removeIf(
+                notification -> notification.getCreatedAt()
+                    .isBefore(thirtyDaysAgo)
+        );
+
+        return notifications.stream()
+            .map(NotificationResponse::from)
+            .collect(Collectors.toList());
+    }
+
+}

@@ -1,0 +1,29 @@
+package com.tasky.notification;
+
+import com.tasky.notification.dto.NotificationResponse;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@RestController
+@RequestMapping("/notifications")
+public class NotificationController {
+
+    private final NotificationService notificationService;
+    
+    public NotificationController(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<NotificationResponse>> getNotifications(
+        @RequestParam(name = "projectId", required = false) String projectId
+    ) {
+        return ResponseEntity.ok(notificationService.getNotifications(projectId));
+    }
+}
