@@ -17,9 +17,9 @@ export const uploadRouter = {
 		.onUploadComplete(async ({ metadata, file }) => {
 			await prisma.user.update({
 				where: { id: metadata.userId },
-				data: { imageUrl: file.ufsUrl },
+				data: { imageUrl: file.url },
 			})
-			return { imageUrl: file.ufsUrl }
+			return { imageUrl: file.url }
 		}),
 } satisfies FileRouter
 

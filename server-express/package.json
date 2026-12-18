@@ -31,7 +31,7 @@
 		"jsonwebtoken": "^9.0.3",
 		"resend": "^6.17.2",
 		"socket.io": "^4.8.3",
-		"uploadthing": "^7.7.4",
+		"uploadthing": "^6.12.0",
 		"zod": "^4.4.3"
 	},
 	"devDependencies": {
@@ -41,10 +41,17 @@
 		"@types/express": "^5.0.6",
 		"@types/jsonwebtoken": "^9.0.10",
 		"@types/node": "^25.9.3",
-		"nodemon": "^3.1.14",
-		"prisma": "^7.9.0",
+		"nodemon": "^3.1.11",
+		"prisma": "^6.12.0",
 		"ts-node": "^10.9.2",
 		"tsx": "^4.22.4",
 		"typescript": "^6.0.3"
+	},
+	"allowScripts": {
+		"@prisma/engines@6.12.0": true,
+		"better-sqlite3@12.10.0": true,
+		"esbuild@0.28.1": true,
+		"fsevents@2.3.3": true,
+		"prisma@6.12.0": true
 	}
 }
