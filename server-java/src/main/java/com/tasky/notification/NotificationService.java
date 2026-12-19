@@ -1,7 +1,10 @@
 package com.tasky.notification;
 
 import com.tasky.notification.dto.NotificationResponse;
+import com.tasky.notification.dto.MarkAllReadResponse;
 import com.tasky.security.CurrentUser;
+
+import jakarta.transaction.Transactional;
 
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -53,4 +56,23 @@ public class NotificationService {
             .collect(Collectors.toList());
     }
 
+    @Transactional
+    public MarkAllReadResponse readAllNotifications(String projectId) {
+        String userId = currentUser.get()
+            .getId();
+        List<Notification> notifications = null;
+
+        if (projectId == null || projectId.isBlank()) {
+
+            notifications = notificationRepository.findByUserId(userId);
+            notifications.forEach(notification -> notification.setRead(true));
+            notificationRepository.saveAll(notifications);
+        } else {
+            notifications = notificationRepository.findByProjectIdAndUserId(projectId, userId);
+            notifications.forEach(notification -> notification.setRead(true));
+            notificationRepository.saveAll(notifications);
+        }
+
+        return new MarkAllReadResponse(true);
+    }
 }

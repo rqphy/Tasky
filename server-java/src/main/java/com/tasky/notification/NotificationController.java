@@ -1,6 +1,7 @@
 package com.tasky.notification;
 
 import com.tasky.notification.dto.NotificationResponse;
+import com.tasky.notification.dto.MarkAllReadResponse;
 
 import java.util.List;
 
@@ -9,13 +10,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 @RestController
 @RequestMapping("/notifications")
 public class NotificationController {
 
     private final NotificationService notificationService;
-    
+
     public NotificationController(NotificationService notificationService) {
         this.notificationService = notificationService;
     }
@@ -25,5 +27,12 @@ public class NotificationController {
         @RequestParam(name = "projectId", required = false) String projectId
     ) {
         return ResponseEntity.ok(notificationService.getNotifications(projectId));
+    }
+
+    @PatchMapping("/read-all")
+    public ResponseEntity<MarkAllReadResponse> readAllNotifications(
+        @RequestParam(name = "projectId", required = false) String projectId
+    ) {
+        return ResponseEntity.ok(notificationService.readAllNotifications(projectId));
     }
 }
