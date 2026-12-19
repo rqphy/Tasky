@@ -2,6 +2,7 @@ package com.tasky.notification;
 
 import com.tasky.notification.dto.NotificationResponse;
 import com.tasky.notification.dto.MarkAllReadResponse;
+import com.tasky.notification.exception.NotificationNotFoundException;
 import com.tasky.security.CurrentUser;
 
 import jakarta.transaction.Transactional;
@@ -74,5 +75,18 @@ public class NotificationService {
         }
 
         return new MarkAllReadResponse(true);
+    }
+
+    @Transactional
+    public NotificationResponse readNotificaiton(String notificationId) {
+        String userId = currentUser.get()
+            .getId();
+
+        Notification notification = notificationRepository.findByIdAndUserId(notificationId, userId)
+            .orElseThrow(NotificationNotFoundException::new);
+
+        notification.setRead(true);
+        notificationRepository.save(notification);
+        return NotificationResponse.from(notification);
     }
 }
